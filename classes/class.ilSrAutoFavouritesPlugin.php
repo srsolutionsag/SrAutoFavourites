@@ -55,16 +55,24 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
      * @param string $a_event
      * @param array  $a_parameter
      */
-    public function handleEvent(/*string*/
-        $a_component, /*string*/
-        $a_event,/*array*/
+    public function handleEvent(
+        $a_component,
+        $a_event,
         $a_parameter
-    )/*: void*/
-    {
-        /* if ($a_component === "Services/Object" && $a_event === "create") {
-             $counter = (int) ilSession::get('xdemo_created_objects');
-             $counter++;
-             ilSession::set('xdemo_created_objects', $counter);
-         }*/
+    ) {
+
+        // Add user to Course --> put course to favourites
+        if ($a_component === 'Modules/Course' && $a_event === 'addParticipant') {
+            $manager = new ilFavouritesManager();
+            $user_id = (int) $a_parameter['usr_id'];
+            if (!ilObjUser::_exists($user_id)) {
+                return;
+            }
+            $course_obj_id = (int) $a_parameter['obj_id'];
+            $course_ref_id = (array) ilObject2::_getAllReferences($course_obj_id);
+            foreach ($course_ref_id as $ref_id) {
+                $manager->add($user_id, $ref_id);
+            }
+        }
     }
 }
