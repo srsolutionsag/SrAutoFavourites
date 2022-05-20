@@ -1,0 +1,8 @@
+permission_denied#:#Zugriff verweigert
+command_not_found#:#Befehl wurde nicht gefunden
+msg_config_success#:#Konfiguration gespeichert
+cnf_object_types#:#Berücksichtige nur diese Objekte:
+crs#:#Kurs
+grp#:#Gruppe
+lso#:#Lernsequenz
+sess#:#Session

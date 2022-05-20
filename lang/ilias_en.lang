@@ -1,0 +1,8 @@
+permission_denied#:#Permission denied
+command_not_found#:#Command not found
+msg_config_success#:#Updated configuration
+cnf_object_types#:#Consider only these object-types:
+crs#:#Course
+grp#:#Group
+lso#:#LearningSequence
+sess#:#Session
