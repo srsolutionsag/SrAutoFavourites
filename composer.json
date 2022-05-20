@@ -1,31 +1,28 @@
 {
-  "name": "srag/SrAutoFavourites",
+  "name": "srag/sr-auto-favourites",
   "description": "",
   "type": "project",
   "keywords": [
     "ILIAS",
     "Plugin"
   ],
-  "homepage": "https://github.com/studer-raimann/SrAutoFavourites",
+  "homepage": "https://github.com/srsolutionsag/SrAutoFavourites",
   "license": "GPL-3.0-only",
   "authors": [
     {
-      "name": "studer + raimann ag - Team Core 1",
-      "email": "support-core1@studer-raimann.ch",
-      "homepage": "https://studer-raimann.ch",
+      "name": "sr solutions ag",
+      "email": "support@sr.solutions",
+      "homepage": "https://sr.solutions",
       "role": "Developer"
     }
   ],
   "support": {
-    "email": "support-core1@studer-raimann.ch"
+    "email": "support@sr.solutions"
   },
   "require": {
-    "php": ">=7.0"
+    "php": ">=7.2"
   },
   "autoload": {
-    "psr-4": {
-      "srag\\Plugins\\SrAutoFavourites\\": "src/"
-    },
     "classmap": [
       "classes/"
     ]
