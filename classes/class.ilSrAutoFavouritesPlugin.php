@@ -42,8 +42,10 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
     public function __construct()
     {
         parent::__construct();
-        $this->considered_objects = $this->getConfig(ilSrAutoFavouritesConfigRecord::CNF_OBJECT_TYPES)
-                                         ->getValue() ?? [];
+        if ($this->isActive()) {
+            $this->considered_objects = $this->getConfig(ilSrAutoFavouritesConfigRecord::CNF_OBJECT_TYPES)
+                                             ->getValue() ?? [];
+        }
     }
     
     /**
