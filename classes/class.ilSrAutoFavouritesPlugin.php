@@ -19,7 +19,11 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
      * @var self|null
      */
     protected static $instance = null;
-
+    /**
+     * @var array
+     */
+    protected $considered_objects = [];
+    
     /**
      * @return self
      */
@@ -31,7 +35,14 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
 
         return self::$instance;
     }
-
+    
+    public function __construct()
+    {
+        parent::__construct();
+        $this->considered_objects = $this->getConfig(ilSrAutoFavouritesConfigRecord::CNF_OBJECT_TYPES)
+                                         ->getValue() ?? [];
+    }
+    
     /**
      * @return string
      */
@@ -50,11 +61,10 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
         $a_event,
         $a_parameter
     ) : void {
-        $considered_objects = $this->getConfig(ilSrAutoFavouritesConfigRecord::CNF_OBJECT_TYPES);
 
         // whenever a participant is added to one of the configured object-types,
         // the object will automatically be added to their favourites.
-        if ($a_event === 'addParticipant' && in_array($a_component, $considered_objects->getValue(), true)) {
+        if ($a_event === 'addParticipant' && in_array($a_component, $this->considered_objects, true)) {
             $manager = new ilFavouritesManager();
             $user_id = (int) $a_parameter['usr_id'];
             if (!ilObjUser::_exists($user_id)) {
