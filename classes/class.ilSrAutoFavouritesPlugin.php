@@ -4,17 +4,20 @@ require_once __DIR__ . "/../vendor/autoload.php";
 
 /**
  * Class ilSrAutoFavouritesPlugin
- * @author Fabian Schmid <fs@studer-raimann.ch>
+ *
+ * @author       Fabian Schmid <fs@studer-raimann.ch>
  * @noinspection AutoloadingIssuesInspection
  */
 class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
 {
     use ilSrAutoFavouritesConfigHelper;
-
+    
     public const PLUGIN_ID = "srautofav";
     public const PLUGIN_NAME = "SrAutoFavourites";
     public const PLUGIN_CLASS_NAME = self::class;
-
+    const EVENT_ADD_PARTICIPANT = 'addParticipant';
+    const EVENT_DELETE_PARTICIPANT = 'deleteParticipant';
+    
     /**
      * @var self|null
      */
@@ -32,7 +35,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
         if (self::$instance === null) {
             self::$instance = new self();
         }
-
+        
         return self::$instance;
     }
     
@@ -50,7 +53,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
     {
         return self::PLUGIN_NAME;
     }
-
+    
     /**
      * @param string $a_component
      * @param string $a_event
@@ -61,10 +64,11 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
         $a_event,
         $a_parameter
     ) : void {
-
-        // whenever a participant is added to one of the configured object-types,
-        // the object will automatically be added to their favourites.
-        if ($a_event === 'addParticipant' && in_array($a_component, $this->considered_objects, true)) {
+        
+        // whenever a participant is added or removed to one of the configured object-types,
+        // the object will automatically be added/removed to their favourites.
+        if ($this->isInterestedInEvent($a_event)
+            && in_array($a_component, $this->considered_objects, true)) {
             $manager = new ilFavouritesManager();
             $user_id = (int) $a_parameter['usr_id'];
             if (!ilObjUser::_exists($user_id)) {
@@ -72,9 +76,31 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
             }
             $course_obj_id = (int) $a_parameter['obj_id'];
             $course_ref_id = (array) ilObject2::_getAllReferences($course_obj_id);
-            foreach ($course_ref_id as $ref_id) {
-                $manager->add($user_id, (int) $ref_id);
+            switch ($a_event) {
+                case self::EVENT_ADD_PARTICIPANT:
+                    foreach ($course_ref_id as $ref_id) {
+                        $manager->add($user_id, (int) $ref_id);
+                    }
+                    break;
+                case self::EVENT_DELETE_PARTICIPANT:
+                    foreach ($course_ref_id as $ref_id) {
+                        $manager->remove($user_id, (int) $ref_id);
+                    }
+                    break;
+                default:
+                    // nothing to do here
+                    break;
             }
         }
     }
+    
+    /**
+     * @param string $a_event
+     * @return bool
+     */
+    private function isInterestedInEvent(string $a_event) : bool
+    {
+        return ($a_event === self::EVENT_ADD_PARTICIPANT || $a_event === self::EVENT_DELETE_PARTICIPANT);
+    }
+    
 }
