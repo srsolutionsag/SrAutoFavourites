@@ -124,11 +124,19 @@ class ilSrAutoFavouritesConfigRecord extends ActiveRecord
     }
 
     /**
-     * @return string|array
+     * @return string|array|null
      */
     public function getValue()
     {
-        $value = json_decode($this->value, true);
+        if ($this->value === null) {
+            return null;
+        }
+        try {
+            $value = json_decode($this->value, true);
+        } catch (Throwable $t) {
+            return null;
+        }
+        
         if (empty($value)) {
             return null;
         }
