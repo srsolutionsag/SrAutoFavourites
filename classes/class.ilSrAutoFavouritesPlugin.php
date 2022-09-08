@@ -83,7 +83,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
                 case self::EVENT_ADD_PARTICIPANT:
                 case self::EVENT_DELETE_PARTICIPANT:
                     if (in_array($a_component, $this->considered_objects, true)) {
-                        $this->handleCourseEvents($a_event, $a_parameter);
+                        $this->handleObjectEvent($a_event, $a_parameter);
                     }
                     break;
                 case self::EVENT_ASSIGN_USER:
@@ -118,7 +118,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
     
     private function handleRoleEvents(string $a_event, array $a_parameter) : void
     {
-        if ($a_parameter['type'] !== 'crs') {
+        if ($a_parameter['type'] !== 'crs' && $a_parameter['type'] !== 'grp') {
             return;
         }
         $user_id = (int) $a_parameter['usr_id'];
@@ -136,16 +136,16 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
         }
     }
     
-    private function handleCourseEvents(string $a_event, array $a_parameter) : void
+    private function handleObjectEvent(string $a_event, array $a_parameter) : void
     {
         $user_id = (int) $a_parameter['usr_id'];
-        $course_obj_id = (int) $a_parameter['obj_id'];
+        $object_id = (int) $a_parameter['obj_id'];
         switch ($a_event) {
             case self::EVENT_ADD_PARTICIPANT:
-                $this->add($user_id, $course_obj_id);
+                $this->add($user_id, $object_id);
                 break;
             case self::EVENT_DELETE_PARTICIPANT:
-                $this->remove($user_id, $course_obj_id);
+                $this->remove($user_id, $object_id);
                 break;
             default:
                 // nothing to do here
