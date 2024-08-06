@@ -7,6 +7,8 @@ use ILIAS\UI\Component\Input\Container\Form\Form;
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
+ *
+ * @ilCtrl_IsCalledBy ilSrAutoFavouritesConfigGUI: ilObjComponentSettingsGUI
  */
 class ilSrAutoFavouritesConfigGUI extends ilPluginConfigGUI
 {
