@@ -1,6 +1,12 @@
-<?php declare(strict_types=1);
+<?php /*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
-require_once __DIR__ . "/../vendor/autoload.php";
+declare(strict_types=1);
 
 /**
  * Class ilSrAutoFavouritesPlugin
@@ -11,71 +17,49 @@ require_once __DIR__ . "/../vendor/autoload.php";
 class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
 {
     use ilSrAutoFavouritesConfigHelper;
-    
+
     public const PLUGIN_ID = "srautofav";
     public const PLUGIN_NAME = "SrAutoFavourites";
     public const PLUGIN_CLASS_NAME = self::class;
-    const EVENT_ADD_PARTICIPANT = 'addParticipant';
-    const EVENT_DELETE_PARTICIPANT = 'deleteParticipant';
-    const EVENT_ASSIGN_USER = 'assignUser';
-    const EVENT_DEASSIGN_USER = 'deassignUser';
-    const COMPONENT_SERVICES_ACCESS_CONTROL = 'Services/AccessControl';
-    const COMPONENT_MODULES_COURSE = 'Modules/Course';
-    
-    /**
-     * @var self|null
-     */
-    protected static $instance = null;
-    /**
-     * @var array
-     */
-    protected $considered_objects = [];
-    /**
-     * @var ilFavouritesManager
-     */
-    protected $manager;
-    
-    /**
-     * @return self
-     */
-    public static function getInstance() : self
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        
-        return self::$instance;
-    }
-    
-    public function __construct()
-    {
-        parent::__construct();
+    public const EVENT_ADD_PARTICIPANT = 'addParticipant';
+    public const EVENT_DELETE_PARTICIPANT = 'deleteParticipant';
+    public const EVENT_ASSIGN_USER = 'assignUser';
+    public const EVENT_DEASSIGN_USER = 'deassignUser';
+    public const COMPONENT_SERVICES_ACCESS_CONTROL = 'Services/AccessControl';
+    public const COMPONENT_MODULES_COURSE = 'Modules/Course';
+
+    protected array  $considered_objects = [];
+
+    protected ilFavouritesManager $manager;
+
+
+
+    public function __construct(
+        \ilDBInterface $db,
+        \ilComponentRepositoryWrite $component_repository,
+        string $id
+    ) {
+        parent::__construct($db, $component_repository, $id);
         if ($this->isActive()) {
             $this->considered_objects = $this->getConfig(ilSrAutoFavouritesConfigRecord::CNF_OBJECT_TYPES)
                                              ->getValue() ?? [];
             $this->manager = new ilFavouritesManager();
         }
     }
-    
-    /**
-     * @return string
-     */
+
+
     public function getPluginName() : string
     {
         return self::PLUGIN_NAME;
     }
-    
-    /**
-     * @param string $a_component
-     * @param string $a_event
-     * @param array  $a_parameter
-     */
+
+
     public function handleEvent(
-        $a_component,
-        $a_event,
-        $a_parameter
-    ) : void {
-        
+        string $a_component,
+        string $a_event,
+        array $a_parameter
+    ): void {
+
         // whenever a participant is added or removed to one of the configured object-types,
         // the object will automatically be added/removed to their favourites.
         if ($this->isInterestedInEvent($a_component, $a_event, $a_parameter)) {
@@ -93,7 +77,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
             }
         }
     }
-    
+
     private function add(int $user_id, int $course_obj_id) : void
     {
         if (!ilObjUser::_exists($user_id)) {
@@ -104,7 +88,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
             $this->manager->add($user_id, (int) $ref_id);
         }
     }
-    
+
     private function remove(int $user_id, int $course_obj_id) : void
     {
         if (!ilObjUser::_exists($user_id)) {
@@ -115,7 +99,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
             $this->manager->remove($user_id, (int) $ref_id);
         }
     }
-    
+
     private function handleRoleEvents(string $a_event, array $a_parameter) : void
     {
         if ($a_parameter['type'] !== 'crs' && $a_parameter['type'] !== 'grp') {
@@ -135,7 +119,7 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
                 break;
         }
     }
-    
+
     private function handleObjectEvent(string $a_event, array $a_parameter) : void
     {
         $user_id = (int) $a_parameter['usr_id'];
@@ -152,11 +136,8 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
                 break;
         }
     }
-    
-    /**
-     * @param string $a_event
-     * @return bool
-     */
+
+
     private function isInterestedInEvent(string $component, string $a_event, array $data) : bool
     {
         if (in_array(
@@ -165,15 +146,11 @@ class ilSrAutoFavouritesPlugin extends ilEventHookPlugin
         )) {
             return true;
         }
-        if ($component === self::COMPONENT_SERVICES_ACCESS_CONTROL
+        return $component === self::COMPONENT_SERVICES_ACCESS_CONTROL
             && in_array(
                 $a_event,
                 [self::EVENT_ASSIGN_USER, self::EVENT_DEASSIGN_USER]
-            )) {
-            return true;
-        }
-        
-        return false;
+            );
     }
-    
+
 }

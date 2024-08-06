@@ -1,4 +1,12 @@
-<?php declare(strict_types=1);
+<?php /*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
+declare(strict_types=1);
 
 /**
  * ilSrAutoFavouritesConfigRecord stores all plugin configurations.
@@ -133,26 +141,25 @@ class ilSrAutoFavouritesConfigRecord extends ActiveRecord
         }
         try {
             $value = json_decode($this->value, true);
-        } catch (Throwable $t) {
+        } catch (Throwable) {
             return null;
         }
         
         if (empty($value)) {
             return null;
         }
-        if (is_array($value) && !empty((array) $value)) {
+        if (is_array($value) && (array) $value !== []) {
             return (array) $value;
         }
 
         // remove quotes which come from json_decode() in strings
-        return trim($value, '"');
+        return trim((string) $value, '"');
     }
 
     /**
-     * @param mixed $value
      * @return self
      */
-    public function setValue($value) : self
+    public function setValue(mixed $value) : self
     {
         if (!is_array((array) $value)) {
             // lowercase string values for easier comparison

@@ -1,14 +1,23 @@
-<?php declare(strict_types=1);
+<?php /*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
-require_once __DIR__ . "/../vendor/autoload.php";
+declare(strict_types=1);
+use ILIAS\DI\RBACServices;
+use ILIAS\DI\UIServices;
 
 use ILIAS\UI\Component\Input\Container\Form\Form;
+use ILIAS\HTTP\Services;
 
 /**
  * @author       Thibeau Fuhrer <thibeau@sr.solutions>
  * @noinspection AutoloadingIssuesInspection
  *
- * @ilCtrl_IsCalledBy ilSrAutoFavouritesConfigGUI: ilObjComponentSettingsGUI
+ * @ilCtrl_IsCalledBy ilSrAutoFavouritesConfigGUI: ilObjComponentSettingsGU I
  */
 class ilSrAutoFavouritesConfigGUI extends ilPluginConfigGUI
 {
@@ -17,26 +26,16 @@ class ilSrAutoFavouritesConfigGUI extends ilPluginConfigGUI
     public const CMD_INDEX = 'configure';
     public const CMD_SAVE = 'save';
 
-    /**
-     * @var ilObjUser
-     */
-    protected $user;
-    /**
-     * @var \ILIAS\DI\RBACServices
-     */
-    protected $rbac;
-    /**
-     * @var \ILIAS\DI\HTTPServices
-     */
-    protected $http;
-    /**
-     * @var ilCtrl
-     */
-    protected $ctrl;
-    /**
-     * @var \ILIAS\DI\UIServices
-     */
-    protected $ui;
+
+    protected ilObjUser $user;
+
+    protected RBACServices $rbac;
+
+    protected Services $http;
+
+    protected ilCtrlInterface $ctrl;
+
+    protected UIServices $ui;
 
     /**
      * Initialize dependencies.
@@ -52,27 +51,17 @@ class ilSrAutoFavouritesConfigGUI extends ilPluginConfigGUI
         $this->ui   = $DIC->ui();
     }
 
-    /**
-     * @param string $cmd
-     * @return void
-     */
-    public function performCommand($cmd) : void
+    public function performCommand(string $cmd): void
     {
         if (!$this->rbac->review()->isAssigned($this->user->getId(), SYSTEM_ROLE_ID)) {
             $this->displayErrorMessage($this->plugin_object->txt('permission_denied'));
             return;
         }
 
-        switch ($cmd) {
-            case self::CMD_INDEX:
-            case self::CMD_SAVE:
-                $this->{$cmd}();
-                break;
-
-            default:
-                $this->displayErrorMessage($this->plugin_object->txt('command_not_found'));
-                break;
-        }
+        match ($cmd) {
+            self::CMD_INDEX, self::CMD_SAVE => $this->{$cmd}(),
+            default => $this->displayErrorMessage($this->plugin_object->txt('command_not_found')),
+        };
     }
 
     protected function configure() : void
